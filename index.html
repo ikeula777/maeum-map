@@ -437,10 +437,10 @@ $('ownSave').onclick = async () => {
   let result;
   try { result = await rpc('submit_wish', { p_device: DEVICE, p_text: text, p_wish: +kind }); }
   catch (e) { return say('서버에 연결하지 못했어요. 잠시 뒤 다시 해주세요.'); }
-  if (result === 'limit') return say('바람은 한 기기에서 두 개까지 만들 수 있어요.');
+  if (result === 'limit') return say('바람은 한 기기에서 하나만 만들 수 있어요.');
   if (result === 'busy') return say('지금은 확인을 기다리는 글이 많아요. 나중에 다시 해주세요.');
   if (result !== 'ok') return say('저장할 수 없는 글이에요. 다른 말로 적어주세요.');
-  memory.custom = [{ t: text, w: +kind }, ...(memory.custom || []).filter(c => c.t !== text)].slice(0, 2);
+  memory.custom = [{ t: text, w: +kind }, ...(memory.custom || []).filter(c => c.t !== text)].slice(0, 1);
   save(); $('ownText').value = '';
   drawCustoms(); choose(+kind, text);
   say('저장하고 골랐어요. 다른 사람에게는 확인을 거친 뒤 보여요.');
