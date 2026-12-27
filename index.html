@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새해 마음 지도 — 우리가 밝히는 대한민국</title>
+<meta name="description" content="우리 동네에 새해 바람의 불빛을 켜고, 함께 대한민국을 밝혀요">
+<meta property="og:title" content="새해 마음 지도 — 우리 동네를 밝혀요">
+<meta property="og:description" content="우리 동네에 새해 바람의 불빛을 켜고, 함께 대한민국을 밝혀요">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #090e26; color: #f5f1e6; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; line-height: 1.55; }
+  main { max-width: 460px; margin: 0 auto; padding: 22px 16px 40px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
+  h1 { font-size: 28px; color: #ffd66b; }
+  h2 { font-size: 17px; }
+  .sub { color: #aab0d6; font-size: 13px; }
+  .box { background: #141b40; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .box[hidden] { display: none; }
+  .bar { height: 10px; border-radius: 9px; background: #222a58; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #ffd66b; transition: width .6s; }
+  #map { width: 100%; aspect-ratio: 1000 / 1264; display: block; }
+  #map path { stroke: #5b66ad; stroke-width: .7; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .6s; }
+  #map path.on { stroke: #fff; stroke-width: 2.5; }
+  #map path.lit { filter: drop-shadow(0 0 3px #ffd66baa); }
+  #map text { fill: #fff; stroke: #090e26; stroke-width: .18em; paint-order: stroke; text-anchor: middle; dominant-baseline: middle; font-weight: 600; pointer-events: none; }
+  .credit { font-size: 11px; color: #7f86b5; }
+  .credit a { color: inherit; }
+  button, select { font: inherit; color: #f5f1e6; border: 0; border-radius: 12px; background: #28316a; padding: 11px 14px; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: #ffd66b; color: #33210a; font-weight: 700; font-size: 17px; }
+  select { width: 100%; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .chips button[aria-pressed="true"] { background: #ffd66b; color: #33210a; font-weight: 700; }
+  .name { font-size: 18px; font-weight: 700; }
+  #card { width: 100%; border-radius: 16px; }
+  label.demo { font-size: 13px; color: #aab0d6; display: flex; justify-content: center; gap: 6px; }
+  body { background: radial-gradient(ellipse at 50% -10%, #33398a 0, #121845 40%, #070b1f 75%) fixed; min-height: 100vh; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .8;
+    background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 90px 120px, #ffe9a8 50%, transparent 51%), radial-gradient(1px 1px at 160px 60px, #cfd6ff 50%, transparent 51%);
+    background-size: 197px 211px; animation: twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity: .35; } }
+  header { padding: 14px 0 4px; }
+  header::before { content: "🏮"; display: block; font-size: 40px; filter: drop-shadow(0 0 14px #ffb84d); }
+  h1 { font-size: 34px; font-weight: 800; letter-spacing: -.5px; background: linear-gradient(180deg, #fff3c4, #ffc247); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .box { background: linear-gradient(180deg, #1b2355ee, #121945ee); border: 1px solid #ffffff17; border-radius: 24px; padding: 20px 16px; gap: 12px; box-shadow: 0 14px 34px #0006, inset 0 1px 0 #ffffff14; }
+  h2 { font-size: 19px; }
+  #pct { color: #ffd66b; }
+  .bar { height: 12px; }
+  .bar i { background: linear-gradient(90deg, #ff9f43, #ffe27a); box-shadow: 0 0 12px #ffd66b; }
+  button, select, input { font: inherit; color: #f5f1e6; border: 1px solid #ffffff1f; border-radius: 14px; background: #262f6b; padding: 12px 14px; }
+  input[type="checkbox"] { width: auto; flex: none; accent-color: #ffc247; }
+  input:not([type="checkbox"]) { width: 100%; background: #0e1438; }
+  button { transition: transform .12s, filter .12s; }
+  button:not(:disabled):hover { filter: brightness(1.15); }
+  button:not(:disabled):active { transform: scale(.96); }
+  button.primary { background: linear-gradient(180deg, #ffe27a, #ffb339); border: 0; box-shadow: 0 6px 20px #ffb33955; padding: 15px; }
+  :focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; }
+  .step { font-weight: 700; margin-top: 6px; color: #ffe9a8; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chips button { border-radius: 16px; }
+  .chips button[aria-pressed="true"], .customs button[aria-pressed="true"] { background: linear-gradient(180deg, #ffe27a, #ffb339); color: #33210a; font-weight: 700; }
+  .customs { display: flex; flex-direction: column; gap: 8px; }
+  .customs button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+  .customs small { font-size: 11px; opacity: .65; white-space: nowrap; }
+  details { background: #0f153b; border: 1px dashed #ffffff33; border-radius: 16px; padding: 12px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details[open] { display: flex; flex-direction: column; gap: 8px; }
+  .name { background: #0f153b; border-radius: 999px; padding: 8px; color: #ffe9a8; }
+  #card { box-shadow: 0 10px 30px #0008; border: 1px solid #ffd66b55; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>새해 마음 지도</h1>
+    <p>우리 동네에 새해 바람의 불빛을 켜요</p>
+    <p class="sub" id="invite" hidden></p>
+  </header>
+
+  <section class="box">
+    <h2>대한민국 밝기 <span id="pct">0%</span></h2>
+    <div class="bar"><i id="fill"></i></div>
+    <p class="sub" id="net" role="status"></p>
+    <svg id="map" role="img" aria-label="시·군·구별 불빛 지도"></svg>
+    <button type="button" id="all" hidden>전국 보기</button>
+    <select id="sidoSel" aria-label="시·도 선택"></select>
+    <label class="demo"><input type="checkbox" id="demo"> 예시 불빛 함께 보기 (실제 참여 아님)</label>
+  </section>
+
+  <section class="box" id="region" hidden>
+    <h2 id="regionTitle"></h2>
+    <select id="gu" aria-label="시·군·구 선택"></select>
+    <p id="regionInfo" class="sub"></p>
+    <button type="button" id="cheer">이 동네 응원하기</button>
+  </section>
+
+  <section class="box" id="join">
+    <h2>내 불빛 켜기</h2>
+    <p class="sub">지도에서 우리 동네를 눌러주세요</p>
+    <p class="name" id="nick"></p>
+    <button type="button" id="reroll">다른 가명 뽑기</button>
+    <p class="step">올해 나의 바람</p>
+    <div class="chips" id="wishes"></div>
+    <p class="step">사람들이 만든 바람</p>
+    <div class="customs" id="customs"></div>
+    <details>
+      <summary>✏️ 내 바람 직접 만들기</summary>
+      <input id="ownText" maxlength="30" placeholder="예: 가족과 바다 보러 가기" autocomplete="off" aria-label="내 바람 적기">
+      <select id="ownKind" aria-label="가까운 바람"><option value="">어떤 바람에 가까운가요?</option></select>
+      <button type="button" id="ownSave">저장하고 고르기</button>
+      <p class="sub">이름·연락처는 적지 마세요. 다른 사람에게는 확인을 거친 뒤 공개돼요.</p>
+      <p class="sub" id="ownStatus" role="status"></p>
+    </details>
+    <button type="button" class="primary" id="light">불빛 켜기</button>
+    <p class="sub" id="status" role="status"></p>
+  </section>
+
+  <section class="box" id="done" hidden>
+    <h2 id="doneTitle"></h2>
+    <p id="same"></p>
+    <img id="card" alt="나의 새해 불빛 카드">
+    <button type="button" class="primary" id="share">우리 동네를 밝혀달라고 알리기</button>
+    <button type="button" id="save">카드 저장</button>
+    <p class="sub" id="shareStatus" role="status"></p>
+  </section>
+
+  <section class="box">
+    <p class="sub">이름·사진·연락처·위치(GPS)를 받지 않아요.<br>저장하는 것: 가명, 고른 시·군·구와 바람, 직접 만든 바람, 기기를 구분하는 임의 번호.<br>개별 기록은 90일이 지나면 지우고 합계는 남겨요. 서버 회사의 접속 기록에는 IP 주소가 남을 수 있어요.</p>
+    <button type="button" id="erase">내 불빛 끄기 (내 기록 지우기)</button>
+  </section>
+  <p class="credit">지도: 통계청 <a href="https://sgis.kostat.go.kr" target="_blank" rel="noopener">SGIS</a>(공공누리 제1유형) 경계를 <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a>가 가공(CC BY 4.0), 이 게임에서 시·군·구로 합치고 단순화했습니다. 울릉도·독도는 가까이 옮겨 그렸습니다.</p>
+</main>
+
+<script src="regions.js"></script>
+<script>
+const ORDER = ['서울', '부산', '대구', '인천', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남광주', '경북', '경남', '제주'];
+const SIDO = ORDER.map(name => {
+  const list = MAP.regions.filter(r => r.s === name);
+  return { name, list, gu: list.map(r => r.g) };
+});
+const WISHES = [
+  { name: '건강', cheer: '아프지 말고 든든한 한 해 보내요', acts: ['하루 10분 걷기', '자기 전 휴대폰 30분 먼저 내려놓기', '물 한 잔으로 아침 시작하기', '미뤄둔 건강검진 날짜 잡기'] },
+  { name: '취업·합격', cheer: '애쓴 만큼 좋은 소식이 오길 바라요', acts: ['오늘 할 분량을 하나만 정해 끝내기', '지원서 한 문단 다시 읽어보기', '지금까지 해낸 것 세 가지 적기', '25분 집중하고 5분 쉬기'] },
+  { name: '가족의 평안', cheer: '소중한 사람들이 모두 무탈하길 바라요', acts: ['가족에게 안부 한 번 묻기', '같이 밥 먹을 날 하루 정하기', '고마웠던 일 한 가지 말하기', '집의 화재감지기 확인하기'] },
+  { name: '돈 걱정 없기', cheer: '지갑도 마음도 넉넉해지길 바라요', acts: ['안 쓰는 구독 하나 확인하기', '이번 주 쓴 돈 살펴보기', '작은 금액이라도 따로 모으기', '장 보기 전에 살 것 적기'] },
+  { name: '좋은 인연', cheer: '따뜻한 사람이 곁에 오길 바라요', acts: ['오랜만인 친구에게 인사하기', '먼저 웃으며 인사하기', '관심 있던 모임 하나 찾아보기', '고마운 사람 한 명 떠올리기'] },
+  { name: '마음의 여유', cheer: '천천히 가도 괜찮아요', acts: ['창밖 하늘 1분 보기', '좋아하는 노래 한 곡 끝까지 듣기', '오늘 잘한 일 하나 적기', '거절해도 되는 일 하나 덜기'] },
+  { name: '새로운 도전', cheer: '첫걸음이 즐거운 한 해가 되길 바라요', acts: ['해보고 싶은 일 세 가지 적기', '궁금했던 것 10분 찾아보기', '작게 시작할 날짜 정하기'] },
+  { name: '성적·공부', cheer: '공부한 만큼 차곡차곡 쌓이길 바라요', acts: ['책 두 쪽 읽기', '헷갈렸던 문제 하나 다시 풀기', '내일 할 공부 한 줄 적기'] },
+  { name: '사업 번창', cheer: '정성이 손님에게 닿기를 바라요', acts: ['고마운 손님 한 분 떠올리기', '가게나 작업 공간 한 곳 정리하기', '이번 주 할 일 하나 정하기'] },
+  { name: '여행', cheer: '좋은 풍경을 많이 만나길 바라요', acts: ['가고 싶은 곳 하나 저장하기', '동네 새 길로 걸어보기', '여행 사진 한 장 다시 보기'] },
+  { name: '내 집 마련', cheer: '편히 쉴 자리에 가까워지길 바라요', acts: ['이번 달 저축할 금액 정하기', '관심 있는 주거 지원 하나 찾아보기', '집에서 안 쓰는 물건 하나 정리하기'] },
+  { name: '반려동물 건강', cheer: '작은 가족이 오래 건강하길 바라요', acts: ['10분 더 놀아주기', '물그릇 깨끗이 씻기', '예방접종 날짜 확인하기'] }
+];
+const ICONS = ['💪', '📮', '🏠', '💰', '🤝', '🍃', '🚀', '📚', '🏪', '✈️', '🔑', '🐾'];
+const EXAMPLES = [
+  { t: '부모님과 첫 해외여행 가기', w: 9 },
+  { t: '아침에 덜 힘들게 일어나기', w: 0 },
+  { t: '내 가게 단골 손님 생기기', w: 8 },
+  { t: '자격증 한 번에 붙기', w: 1 }
+];
+/* 입력 규칙: 2~30자, 한글·띄어쓰기·숫자 두 자리까지·기본 문장부호만. 그래서 링크와 전화번호가 들어갈 수 없다.
+   욕설 목록은 완벽하지 않으므로, 서버를 붙이면 같은 검사를 서버에서도 하고 승인 뒤 공개한다. */
+const ALLOWED = /^[가-힣0-9 ,.!?~]+$/;
+const BADWORDS = /(씨발|시발|씨팔|시팔|병신|븅신|지랄|개새|새끼|좆|존나|졸라|닥쳐|죽어|죽을|뒤져|뒈져|꺼져|미친놈|미친년|또라이|찐따|한심|쓰레기|혐오|섹스|망해라|실패해라)/;
+function checkText(text) {
+  if (text.length < 2 || text.length > 30) return '2자에서 30자까지 적어주세요.';
+  if (!ALLOWED.test(text)) return '한글로 적어주세요. 영어, 링크, 특수기호는 넣을 수 없어요.';
+  if (/\d{3,}/.test(text) || (text.match(/\d/g) || []).length > 4 || /[공영일이삼사오육륙칠팔구]{7,}/.test(text.replace(/[ ,.!?~]/g, '')))
+    return '전화번호처럼 보이는 숫자는 넣을 수 없어요.';
+  if (BADWORDS.test(text.replace(/[0-9 ,.!?~]/g, ''))) return '거친 말은 넣을 수 없어요. 따뜻한 말로 바꿔주세요.';
+  return '';
+}
+const ADJ = ['따뜻한', '반짝이는', '씩씩한', '다정한', '느긋한', '포근한', '용감한', '해맑은'];
+const NOUN = ['양', '달', '별', '바람', '나무', '파도', '구름', '새싹'];
+const GOAL = 10, MIN_SHOW = 5, KEY = 'maummap-v3';
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+/* 저장: 지금은 이 기기에만. 서버를 붙일 때 load/save 부분을 바꾼다.
+   counts = 계속 남는 합계, mine = 개별 기록(90일 뒤 삭제) */
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  d = d && d.counts && Array.isArray(d.mine) ? d : { counts: {}, mine: [], cheers: {} };
+  d.cheers = d.cheers || {};
+  const limit = Date.now() - 90 * 864e5;
+  d.mine = d.mine.filter(m => Date.parse(m.date) > limit);
+  return d;
+}
+let memory = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) {} }
+
+function sample(s, g, w) {
+  const x = (s * 131 + g * 37 + w * 17) % 46;
+  return x < (s * 5) % 7 ? 1 : 0; // 시·도마다 밝기 차이가 보이도록 적게 넣는다
+}
+/* 서버: 표에는 직접 접근할 수 없고 함수만 부른다. 아래 키는 공개용(publishable) 키다. */
+const SB_URL = 'https://zvyuldqexpnmjjurhwnt.supabase.co';
+const SB_KEY = 'sb_publishable_g1OR93BHz1z6lpTQoGdcmA_T3FA4t5p';
+async function rpc(name, args = {}) {
+  const res = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args)
+  });
+  if (!res.ok) throw new Error(`${name} ${res.status}`);
+  return res.json();
+}
+function deviceId() {
+  let id = null;
+  try { id = localStorage.getItem('maummap-device'); } catch (e) {}
+  if (!id) {
+    id = crypto.randomUUID();
+    try { localStorage.setItem('maummap-device', id); } catch (e) {}
+  }
+  return id;
+}
+const DEVICE = deviceId();
+let server = { regions: {}, wishes: {}, custom: [], cheers: {} };
+const keyOf = (s, g) => `${SIDO[s].name}|${SIDO[s].gu[g]}`;
+
+const sum = a => a.reduce((x, y) => x + y, 0);
+const demoTotals = (s, g) => WISHES.map((_, w) => $('demo').checked ? sample(s, g, w) : 0);
+const guTotal = (s, g) => (server.regions[keyOf(s, g)]?.n || 0) + sum(demoTotals(s, g));
+// 가장 많은 바람. 5개 미만이면 서버가 알려주지 않는다.
+function topWish(s, g) {
+  if (guTotal(s, g) < MIN_SHOW) return null;
+  const real = server.regions[keyOf(s, g)]?.top;
+  if (real !== null && real !== undefined) return real;
+  const t = demoTotals(s, g);
+  return sum(t) ? t.indexOf(Math.max(...t)) : null;
+}
+const wishNational = w => (server.wishes[w] || 0) + sum(SIDO.flatMap((sd, s) => sd.gu.map((_, g) => demoTotals(s, g)[w])));
+const sidoTotal = s => sum(SIDO[s].gu.map((_, g) => guTotal(s, g)));
+
+async function refresh() {
+  try {
+    const d = await rpc('get_state');
+    const index = list => Object.fromEntries(list.map(r => [`${r.s}|${r.g}`, r]));
+    server = { regions: index(d.regions), wishes: d.wishes, custom: d.custom, cheers: index(d.cheers) };
+    $('net').textContent = '';
+  } catch (e) {
+    $('net').textContent = '서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.';
+  }
+  drawCustoms(); drawMap(); drawRegion();
+}
+// 한 시·군·구는 GOAL명이면 가득. 첫 참여도 눈에 띄게 바닥값을 둔다.
+const glow = n => n ? Math.min(1, 0.3 + 0.7 * n / GOAL) : 0;
+const sidoGlow = s => sum(SIDO[s].gu.map((_, g) => glow(guTotal(s, g)))) / SIDO[s].gu.length;
+
+let sel = null, wish = null, custom = '', nick = '', lastLight = null;
+
+const SVG = 'http://www.w3.org/2000/svg';
+let zoom = null; // 확대해서 보는 시·도 번호
+const paths = SIDO.map((sd, s) => sd.list.map((r, g) => {
+  const p = document.createElementNS(SVG, 'path');
+  p.setAttribute('d', r.d);
+  p.append(document.createElementNS(SVG, 'title'));
+  p.firstChild.textContent = `${sd.name} ${r.g}`;
+  p.onclick = () => select(s, g);
+  $('map').append(p);
+  return p;
+}));
+const labels = document.createElementNS(SVG, 'g');
+$('map').append(labels);
+const NUDGE = { 경기: [25, 60], 인천: [-20, 0], 충남: [-10, 10] };
+
+const shade = v => `color-mix(in srgb, #ffd66b ${Math.round(v * 100)}%, #1c2350)`;
+const brightness = n => n ? 0.15 + 0.85 * glow(n) : 0;
+
+function label(text, x, y, size) {
+  const t = document.createElementNS(SVG, 'text');
+  t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', size);
+  t.textContent = text;
+  labels.append(t);
+}
+
+function viewOf(s) {
+  if (s === null) return [0, 0, MAP.w, MAP.h];
+  const b = SIDO[s].list.map(r => r.b);
+  const x0 = Math.min(...b.map(v => v[0])), y0 = Math.min(...b.map(v => v[1]));
+  const x1 = Math.max(...b.map(v => v[2])), y1 = Math.max(...b.map(v => v[3]));
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.06;
+  return [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2];
+}
+
+function drawMap() {
+  SIDO.forEach((sd, s) => sd.gu.forEach((_, g) => {
+    const p = paths[s][g], v = brightness(guTotal(s, g));
+    p.style.fill = shade(v);
+    p.style.opacity = zoom === null || zoom === s ? 1 : 0.25;
+    p.classList.toggle('lit', v > 0.5);
+    p.classList.toggle('on', !!sel && sel.s === s && sel.g === g);
+  }));
+  if (sel) $('map').insertBefore(paths[sel.s][sel.g], labels); // 고른 곳의 테두리가 가려지지 않게
+  const view = viewOf(zoom);
+  $('map').setAttribute('viewBox', view.join(' '));
+  labels.replaceChildren();
+  if (zoom === null) {
+    SIDO.forEach(sd => {
+      const [dx, dy] = NUDGE[sd.name] || [0, 0];
+      const avg = i => sum(sd.list.map(r => r.c[i])) / sd.list.length;
+      label(sd.name, avg(0) + dx, avg(1) + dy, 28);
+    });
+  } else {
+    const size = Math.max(view[2], view[3] * 1000 / 1264) / 34;
+    SIDO[zoom].list.forEach(r => label(r.g, r.c[0], r.c[1], size));
+  }
+  $('all').hidden = zoom === null;
+  $('sidoSel').value = zoom === null ? '' : zoom;
+  const all = SIDO.flatMap((sd, s) => sd.gu.map((_, g) => glow(guTotal(s, g))));
+  const pct = sum(all) / all.length * 100;
+  $('pct').textContent = `${pct.toFixed(1)}%`;
+  $('fill').style.width = `${pct}%`;
+}
+
+function drawRegion() {
+  if (!sel) return;
+  const { s, g } = sel, n = guTotal(s, g), top = topWish(s, g), name = SIDO[s].gu[g];
+  $('region').hidden = false;
+  $('regionTitle').textContent = `${SIDO[s].name} ${name}`;
+  const cheers = server.cheers[keyOf(s, g)]?.n || 0;
+  $('regionInfo').textContent = (
+    n === 0 ? '아직 어두워요. 첫 불빛을 켜주세요!' :
+    top === null ? `불빛 ${n}개 · ${MIN_SHOW}개가 모이면 동네의 바람이 보여요` :
+    `불빛 ${n}개 · 가장 많은 바람은 "${WISHES[top].name}"`) + (cheers ? ` · 받은 응원 ${cheers}개` : '');
+  const sent = memory.cheers[`${today()}-${s}-${g}`];
+  $('cheer').disabled = !!sent;
+  $('cheer').textContent = sent ? `응원을 보냈어요: ${sent}` : '이 동네 응원하기';
+}
+
+function select(s, g) {
+  sel = { s, g };
+  zoom = s;
+  $('gu').replaceChildren(...SIDO[s].gu.map((name, i) => new Option(name, i)));
+  $('gu').value = g;
+  drawMap(); drawRegion(); drawJoin();
+}
+
+function drawJoin() {
+  const used = memory.mine.some(m => m.date === today());
+  $('light').disabled = used || !sel || wish === null;
+  $('light').textContent = used ? '오늘의 불빛은 이미 켰어요' : sel ? `${SIDO[sel.s].gu[sel.g]}에 불빛 켜기` : '불빛 켜기';
+  $('status').textContent = used ? '내일 다시 와서 한 번 더 밝혀주세요.' : '';
+}
+
+function reroll() { nick = `${ADJ[rand(8)]} ${NOUN[rand(8)]} ${10 + rand(90)}`; $('nick').textContent = nick; }
+
+function actOfDay(w) { return WISHES[w].acts[Math.floor(Date.parse(today()) / 864e5) % WISHES[w].acts.length]; }
+
+function makeCard(m) {
+  const cv = document.createElement('canvas'); cv.width = 720; cv.height = 1100;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#0d1436'; c.fillRect(0, 0, 720, 1100);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const text = (t, y, font, color) => { c.font = font; c.fillStyle = color; c.fillText(t, 360, y, 640); };
+  text('새해 마음 지도', 55, '700 34px sans-serif', '#ffd66b');
+  const k = 0.48;
+  c.save(); c.translate(360 - MAP.w * k / 2, 95); c.scale(k, k);
+  SIDO.forEach((sd, s) => sd.list.forEach((r, g) => {
+    const p = new Path2D(r.d), v = brightness(guTotal(s, g));
+    c.fillStyle = '#1c2350'; c.fill(p, 'evenodd');
+    c.globalAlpha = v; c.fillStyle = '#ffd66b'; c.fill(p, 'evenodd'); c.globalAlpha = 1;
+    c.strokeStyle = '#5b66ad'; c.lineWidth = 1.5; c.stroke(p);
+  }));
+  const mine = SIDO[m.s].list[m.g];
+  c.strokeStyle = '#fff'; c.lineWidth = 8; c.stroke(new Path2D(mine.d));
+  c.restore();
+  text(`${SIDO[m.s].name} ${mine.g}에 불을 켰어요`, 770, '700 36px sans-serif', '#fff');
+  text(`${m.name}의 새해 바람 · ${WISHES[m.wish].name}`, 825, '500 28px sans-serif', '#ffd66b');
+  text(m.custom ? `“${m.custom}”` : WISHES[m.wish].cheer, 885, `${m.custom ? 700 : 500} 30px sans-serif`, '#f5f1e6');
+  text('오늘의 작은 실천', 965, '500 22px sans-serif', '#aab0d6');
+  text(actOfDay(m.wish), 1005, '700 30px sans-serif', '#fff');
+  text('지도: 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 가공', 1070, '400 16px sans-serif', '#7f86b5');
+  return cv.toDataURL('image/png');
+}
+
+function showDone(m) {
+  lastLight = m;
+  const same = wishNational(m.wish);
+  $('done').hidden = false;
+  $('doneTitle').textContent = `${SIDO[m.s].gu[m.g]}${SIDO[m.s].gu[m.g].endsWith('군') ? '이' : '가'} 더 밝아졌어요 ✨`;
+  $('same').textContent = `"${WISHES[m.wish].name}"을 바라는 불빛이 전국에 ${same}개. 혼자가 아니에요.`;
+  $('card').src = makeCard(m);
+  $('shareStatus').textContent = '';
+}
+
+$('sidoSel').append(new Option('시·도 고르기', ''), ...SIDO.map((sd, s) => new Option(sd.name, s)));
+$('sidoSel').onchange = e => { if (e.target.value !== '') select(+e.target.value, 0); };
+$('all').onclick = () => { zoom = null; drawMap(); };
+function markChosen() {
+  [...$('wishes').children].forEach((x, i) => x.setAttribute('aria-pressed', !custom && i === wish));
+  [...$('customs').querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x.dataset.text === custom));
+}
+function choose(w, text = '') { wish = w; custom = text; markChosen(); drawJoin(); }
+
+function drawCustoms() {
+  const list = [
+    ...(memory.custom || []).filter(c => !server.custom.some(x => x.t === c.t)).map(c => ({ ...c, tag: '내 글 · 승인 전' })),
+    ...server.custom.map(c => ({ ...c, tag: '' })),
+    ...($('demo').checked ? EXAMPLES.map(c => ({ ...c, tag: '예시' })) : [])
+  ];
+  $('customs').replaceChildren(...list.map(c => {
+    const b = document.createElement('button'), tag = document.createElement('small');
+    b.type = 'button'; b.dataset.text = c.t;
+    tag.textContent = c.tag;
+    b.append(`${ICONS[c.w]} ${c.t}`, tag);
+    b.onclick = () => choose(c.w, c.t);
+    return b;
+  }));
+  if (!list.length) {
+    const p = document.createElement('p');
+    p.className = 'sub'; p.textContent = '아직 없어요. 첫 번째 바람을 만들어 주세요!';
+    $('customs').append(p);
+  }
+  markChosen();
+}
+
+WISHES.forEach((w, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = `${ICONS[i]} ${w.name}`;
+  b.onclick = () => choose(i);
+  $('wishes').append(b);
+  $('ownKind').append(new Option(`${ICONS[i]} ${w.name}`, i));
+});
+
+$('ownSave').onclick = async () => {
+  const text = $('ownText').value.replace(/\s+/g, ' ').trim(), kind = $('ownKind').value;
+  const say = m => { $('ownStatus').textContent = m; };
+  const problem = checkText(text);
+  if (problem) return say(problem);
+  if (kind === '') return say('어떤 바람에 가까운지 골라주세요.');
+  let result;
+  try { result = await rpc('submit_wish', { p_device: DEVICE, p_text: text, p_wish: +kind }); }
+  catch (e) { return say('서버에 연결하지 못했어요. 잠시 뒤 다시 해주세요.'); }
+  if (result === 'limit') return say('바람은 하루에 세 개까지 만들 수 있어요.');
+  if (result === 'busy') return say('지금은 확인을 기다리는 글이 많아요. 나중에 다시 해주세요.');
+  if (result !== 'ok') return say('저장할 수 없는 글이에요. 다른 말로 적어주세요.');
+  memory.custom = [{ t: text, w: +kind }, ...(memory.custom || []).filter(c => c.t !== text)].slice(0, 5);
+  save(); $('ownText').value = '';
+  drawCustoms(); choose(+kind, text);
+  say('저장하고 골랐어요. 다른 사람에게는 확인을 거친 뒤 보여요.');
+};
+
+$('gu').onchange = e => { sel.g = +e.target.value; drawMap(); drawRegion(); drawJoin(); };
+$('reroll').onclick = reroll;
+$('demo').onchange = () => { drawCustoms(); drawMap(); drawRegion(); };
+$('cheer').onclick = async () => {
+  const { s, g } = sel, message = WISHES[topWish(s, g) ?? 5].cheer;
+  $('cheer').disabled = true;
+  try {
+    if (await rpc('add_cheer', { p_device: DEVICE, p_s: SIDO[s].name, p_g: SIDO[s].gu[g] }) !== 'ok') throw new Error();
+    memory.cheers[`${today()}-${s}-${g}`] = message;
+    save(); await refresh();
+  } catch (e) { $('cheer').disabled = false; $('cheer').textContent = '지금은 보낼 수 없어요. 다시 눌러주세요'; }
+};
+$('light').onclick = async () => {
+  const m = { date: today(), s: sel.s, g: sel.g, wish, custom, name: nick };
+  $('light').disabled = true;
+  let result;
+  try { result = await rpc('add_light', { p_device: DEVICE, p_s: SIDO[m.s].name, p_g: SIDO[m.s].gu[m.g], p_wish: m.wish, p_nick: m.name }); }
+  catch (e) { drawJoin(); $('status').textContent = '서버에 연결하지 못했어요. 다시 눌러주세요.'; return; }
+  if (result === 'already') { memory.mine.push(m); save(); drawJoin(); return; }
+  if (result !== 'ok') { drawJoin(); $('status').textContent = '지금은 사람이 많아요. 잠시 뒤 다시 눌러주세요.'; return; }
+  memory.mine.push(m);
+  save(); await refresh(); drawJoin(); showDone(m);
+  $('done').scrollIntoView({ behavior: 'smooth' });
+};
+$('share').onclick = async () => {
+  const url = `${location.origin}${location.pathname}#r=${lastLight.s}-${lastLight.g}`;
+  const text = `${SIDO[lastLight.s].gu[lastLight.g]}에 새해 불빛을 켰어. 너도 우리 동네를 밝혀줘!`;
+  try {
+    if (navigator.share) await navigator.share({ title: '새해 마음 지도', text, url });
+    else { await navigator.clipboard.writeText(`${text}\n${url}`); $('shareStatus').textContent = '링크를 복사했어요. 붙여넣어 보내주세요!'; }
+  } catch (e) { if (e.name !== 'AbortError') $('shareStatus').textContent = '공유하지 못했어요. 카드를 저장해 보내주세요.'; }
+};
+$('save').onclick = () => { const a = document.createElement('a'); a.href = $('card').src; a.download = '새해마음지도.png'; a.click(); };
+$('erase').onclick = async () => {
+  if (!confirm('내가 켠 불빛과 기록, 직접 만든 바람을 모두 지울까요?')) return;
+  try { await rpc('erase_me', { p_device: DEVICE }); }
+  catch (e) { alert('서버에 연결하지 못해 지우지 못했어요.'); return; }
+  memory.mine = []; memory.cheers = {}; memory.custom = [];
+  save(); $('done').hidden = true; custom = ''; wish = null; await refresh(); drawJoin();
+};
+
+reroll(); drawCustoms(); drawMap(); drawJoin(); refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+const inv = /^#r=(\d+)-(\d+)$/.exec(location.hash);
+if (inv && SIDO[+inv[1]] && SIDO[+inv[1]].gu[+inv[2]]) {
+  select(+inv[1], +inv[2]);
+  $('invite').hidden = false;
+  $('invite').textContent = `${SIDO[sel.s].gu[sel.g]}에서 초대가 왔어요. 함께 밝혀주세요!`;
+}
+</script>
+</body>
+</html>
